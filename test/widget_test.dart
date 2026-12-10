@@ -1,30 +1,36 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:kazescape_2014/main.dart';
+import 'package:kazescape_2014/app.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('KazeScape displays login page', (tester) async {
+    await tester.pumpWidget(const KazeScapeApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('KazeScape'), findsOneWidget);
+    expect(find.text('Welcome back.'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Login navigates to home page', (tester) async {
+    await tester.pumpWidget(const KazeScapeApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore the music'), findsOneWidget);
+    expect(find.text('Matsuri'), findsOneWidget);
+  });
+
+  testWidgets('Song detail receives song data', (tester) async {
+    await tester.pumpWidget(const KazeScapeApp());
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Matsuri'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Matsuri'), findsOneWidget);
+    expect(find.text('LOVE ALL SERVE ALL'), findsOneWidget);
+    expect(find.text('Uplifting'), findsOneWidget);
   });
 }
