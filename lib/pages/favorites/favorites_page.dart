@@ -41,24 +41,27 @@ class FavoritesPage extends StatelessWidget {
                     return Card(
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(10),
-                        leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            song.artworkUrl,
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (context, child, progress) {
-                              if (progress == null) return child;
-                              return const SizedBox(
-                                width: 56,
-                                height: 56,
-                                child: Center(
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                ),
-                              );
-                            },
-                            errorBuilder: (_, _, _) => const SizedBox(width: 56, height: 56, child: Icon(Icons.music_note)),
+                        leading: Hero(
+                          tag: 'song-artwork-${song.id}',
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              song.artworkUrl,
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.cover,
+                              loadingBuilder: (context, child, progress) {
+                                if (progress == null) return child;
+                                return const SizedBox(
+                                  width: 56,
+                                  height: 56,
+                                  child: Center(
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                );
+                              },
+                              errorBuilder: (_, _, _) => const SizedBox(width: 56, height: 56, child: Icon(Icons.music_note)),
+                            ),
                           ),
                         ),
                         title: Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis),

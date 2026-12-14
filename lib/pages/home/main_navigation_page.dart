@@ -16,13 +16,7 @@ class MainNavigationPage extends StatefulWidget {
 class _MainNavigationPageState extends State<MainNavigationPage> {
   int _selectedIndex = 0;
 
-  late final List<Widget?> _pages = [
-    const HomePage(),
-    null,
-    null,
-    null,
-    null,
-  ];
+  late final List<Widget?> _pages = [const HomePage(), null, null, null, null];
 
   Widget _createPage(int index) {
     return switch (index) {
@@ -49,7 +43,12 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         index: _selectedIndex,
         children: List.generate(
           _pages.length,
-          (index) => _pages[index] ?? const SizedBox.shrink(),
+          (index) => HeroMode(
+            // Only the visible tab participates in Hero flights. This prevents
+            // duplicate song artwork tags across the retained IndexedStack pages.
+            enabled: index == _selectedIndex,
+            child: _pages[index] ?? const SizedBox.shrink(),
+          ),
         ),
       ),
       bottomNavigationBar: NavigationBar(
