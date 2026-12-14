@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "668883858735",
+    "project_id": "kazescape-2014",
+    "storage_bucket": "kazescape-2014.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:668883858735:android:3f3971bb0cc40d85031dda",
+        "android_client_info": {
+          "package_name": "dev.appmob.jovan.kazescape_2014"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWUNjtWScfNJWfBL7emJ63ipsLTDhfm_k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

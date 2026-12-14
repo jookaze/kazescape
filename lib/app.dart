@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/theme/theme.dart';
 import 'providers/favorites_provider.dart';
 import 'providers/theme_provider.dart';
-import 'pages/auth/login_page.dart';
+import 'pages/auth/auth_gate.dart';
 
 class KazeScapeApp extends StatelessWidget {
   const KazeScapeApp({super.key});
@@ -24,7 +24,7 @@ class KazeScapeApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,
-            home: const LoginPage(),
+            home: const AuthGate(),
           );
         },
       ),
