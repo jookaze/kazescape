@@ -11,6 +11,8 @@ class ItunesService {
 
   ItunesService({http.Client? client}) : _client = client ?? http.Client();
 
+  void dispose() => _client.close();
+
   Future<List<ItunesTrack>> searchSongs(String keyword) async {
     final uri = Uri.parse(_baseUrl).replace(
       queryParameters: {'term': keyword, 'entity': 'song', 'limit': '20'},
