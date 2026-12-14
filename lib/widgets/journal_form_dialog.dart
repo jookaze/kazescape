@@ -10,7 +10,10 @@ import '../models/song.dart';
 class JournalFormDialog extends StatefulWidget {
   final Song song;
 
-  const JournalFormDialog({super.key, required this.song});
+  const JournalFormDialog({
+    super.key,
+    required this.song,
+  });
 
   @override
   State<JournalFormDialog> createState() => _JournalFormDialogState();
@@ -90,7 +93,17 @@ class _JournalFormDialogState extends State<JournalFormDialog> {
                       width: 54,
                       height: 54,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox(
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const SizedBox(
+                          width: 54,
+                          height: 54,
+                          child: Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        );
+                      },
+                      errorBuilder: (_, _, _) => const SizedBox(
                         width: 54,
                         height: 54,
                         child: Icon(Icons.music_note),
@@ -123,7 +136,9 @@ class _JournalFormDialogState extends State<JournalFormDialog> {
               TextFormField(
                 controller: _titleController,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Journal title'),
+                decoration: const InputDecoration(
+                  labelText: 'Journal title',
+                ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Give this entry a title.';
@@ -133,7 +148,7 @@ class _JournalFormDialogState extends State<JournalFormDialog> {
               ),
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
-                value: _selectedMood,
+                initialValue: _selectedMood,
                 decoration: const InputDecoration(
                   labelText: 'How does this song feel?',
                 ),
@@ -178,7 +193,10 @@ class _JournalFormDialogState extends State<JournalFormDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(onPressed: _save, child: const Text('Save entry')),
+        FilledButton(
+          onPressed: _save,
+          child: const Text('Save entry'),
+        ),
       ],
     );
   }

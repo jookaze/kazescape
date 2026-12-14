@@ -16,7 +16,13 @@ class MainNavigationPage extends StatefulWidget {
 class _MainNavigationPageState extends State<MainNavigationPage> {
   int _selectedIndex = 0;
 
-  late final List<Widget?> _pages = [const HomePage(), null, null, null, null];
+  late final List<Widget?> _pages = [
+    const HomePage(),
+    null,
+    null,
+    null,
+    null,
+  ];
 
   Widget _createPage(int index) {
     return switch (index) {

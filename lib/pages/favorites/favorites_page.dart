@@ -35,7 +35,7 @@ class FavoritesPage extends StatelessWidget {
               : ListView.separated(
                   padding: const EdgeInsets.all(20),
                   itemCount: favorites.songs.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final song = favorites.songs[index];
                     return Card(
@@ -48,7 +48,17 @@ class FavoritesPage extends StatelessWidget {
                             width: 56,
                             height: 56,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const SizedBox(width: 56, height: 56, child: Icon(Icons.music_note)),
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return const SizedBox(
+                                width: 56,
+                                height: 56,
+                                child: Center(
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              );
+                            },
+                            errorBuilder: (_, _, _) => const SizedBox(width: 56, height: 56, child: Icon(Icons.music_note)),
                           ),
                         ),
                         title: Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -54,15 +54,9 @@ class _SearchPageState extends State<SearchPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Find your next favorite song.',
-                    style: theme.textTheme.headlineMedium,
-                  ),
+                  Text('Find your next favorite song.', style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 6),
-                  Text(
-                    'Search the iTunes catalog and save the tracks that stay with you.',
-                    style: theme.textTheme.bodyMedium,
-                  ),
+                  Text('Search the iTunes catalog and save the tracks that stay with you.', style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _searchController,
@@ -71,11 +65,7 @@ class _SearchPageState extends State<SearchPage> {
                     decoration: InputDecoration(
                       hintText: 'Search songs or artists...',
                       prefixIcon: const Icon(Icons.search),
-                      suffixIcon: IconButton(
-                        onPressed: _searchSongs,
-                        icon: const Icon(Icons.arrow_forward),
-                        tooltip: 'Search',
-                      ),
+                      suffixIcon: IconButton(onPressed: _searchSongs, icon: const Icon(Icons.arrow_forward), tooltip: 'Search'),
                     ),
                   ),
                 ],
@@ -94,30 +84,17 @@ class _SearchPageState extends State<SearchPage> {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
-                    return _messageState(
-                      context,
-                      icon: Icons.cloud_off_outlined,
-                      title: 'Music is out of reach',
-                      message: 'Check your connection, then try loading the catalog again.',
-                      action: 'Try again',
-                      onAction: _searchSongs,
-                    );
+                    return _messageState(context, icon: Icons.cloud_off_outlined, title: 'Music is out of reach', message: 'Check your connection, then try loading the catalog again.', action: 'Try again', onAction: _searchSongs);
                   }
                   final tracks = snapshot.data ?? [];
                   if (tracks.isEmpty) {
-                    return _messageState(
-                      context,
-                      icon: Icons.music_off_outlined,
-                      title: 'No songs found',
-                      message: 'Try another title or artist.',
-                    );
+                    return _messageState(context, icon: Icons.music_off_outlined, title: 'No songs found', message: 'Try another title or artist.');
                   }
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     itemCount: tracks.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) =>
-                        _trackTile(context, tracks[index]),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) => _trackTile(context, tracks[index]),
                   );
                 },
               ),
@@ -145,42 +122,19 @@ class _SearchPageState extends State<SearchPage> {
               width: 58,
               height: 58,
               fit: BoxFit.cover,
-              loadingBuilder: (_, child, progress) => progress == null
-                  ? child
-                  : const SizedBox(
-                      width: 58,
-                      height: 58,
-                      child: Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    ),
-              errorBuilder: (_, __, ___) => const SizedBox(
-                width: 58,
-                height: 58,
-                child: Icon(Icons.music_note),
-              ),
+              loadingBuilder: (_, child, progress) => progress == null ? child : const SizedBox(width: 58, height: 58, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+              errorBuilder: (_, _, _) => const SizedBox(width: 58, height: 58, child: Icon(Icons.music_note)),
             ),
           ),
         ),
         title: Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          '${song.artist} • ${song.album}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        subtitle: Text('${song.artist} • ${song.album}', maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: IconButton(
           tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
-          icon: Icon(
-            isFavorite ? Icons.favorite : Icons.favorite_border,
-            color: isFavorite ? Theme.of(context).colorScheme.error : null,
-          ),
-          onPressed: () =>
-              context.read<FavoritesProvider>().toggleFavorite(song),
+          icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: isFavorite ? Theme.of(context).colorScheme.error : null),
+          onPressed: () => context.read<FavoritesProvider>().toggleFavorite(song),
         ),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => SongDetailPage(song: song)),
-        ),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SongDetailPage(song: song))),
       ),
     );
   }
@@ -202,24 +156,12 @@ class _SearchPageState extends State<SearchPage> {
           children: [
             Icon(icon, size: 46, color: theme.colorScheme.secondary),
             const SizedBox(height: 14),
-            Text(
-              title,
-              style: theme.textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
+            Text(title, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(
-              message,
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
             if (action != null && onAction != null) ...[
               const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: onAction,
-                icon: const Icon(Icons.refresh),
-                label: Text(action),
-              ),
+              FilledButton.icon(onPressed: onAction, icon: const Icon(Icons.refresh), label: Text(action)),
             ],
           ],
         ),

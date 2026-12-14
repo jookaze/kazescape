@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -33,6 +34,8 @@ class ItunesService {
       return results
           .map((item) => ItunesTrack.fromJson(item as Map<String, dynamic>))
           .toList();
+    } on TimeoutException {
+      throw Exception('The music service took too long to respond.');
     } on http.ClientException {
       throw Exception('Unable to connect to the music service.');
     } on FormatException {
