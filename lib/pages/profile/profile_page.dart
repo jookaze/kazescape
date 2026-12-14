@@ -1,88 +1,57 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/auth_service.dart';
 import 'settings_page.dart';
-import '../auth/login_page.dart';
-import 'journal_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Your Profile')),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const CircleAvatar(radius: 38, child: Icon(Icons.person, size: 40)),
-
-            const SizedBox(height: 20),
-
-            Text('Music enthusiast', style: textTheme.headlineMedium),
-
-            const SizedBox(height: 8),
-
-            Text(
-              'Your personal space in KazeScape.',
-              style: textTheme.bodyMedium,
-            ),
-
-            const SizedBox(height: 32),
-
-            const ListTile(
-              leading: Icon(Icons.favorite_border),
-              title: Text('My Favorites'),
-              contentPadding: EdgeInsets.zero,
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.book_outlined),
-              title: const Text('My Wind Journal'),
-              contentPadding: EdgeInsets.zero,
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const JournalPage()),
-                );
-              },
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.settings_outlined),
+        children: [
+          CircleAvatar(
+            radius: 38,
+            backgroundColor: theme.colorScheme.primaryContainer,
+            child: Icon(Icons.person_outline, size: 40, color: theme.colorScheme.onSurface),
+          ),
+          const SizedBox(height: 18),
+          Text(user?.displayName?.isNotEmpty == true ? user!.displayName! : 'Music enthusiast', style: theme.textTheme.headlineMedium),
+          const SizedBox(height: 6),
+          Text(user?.email ?? 'Your personal space in KazeScape.', style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 28),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.tune),
               title: const Text('Settings'),
-              contentPadding: EdgeInsets.zero,
+              subtitle: const Text('Appearance and app preferences'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SettingsPage()),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage())),
+            ),
+          ),
+          const SizedBox(height: 24),
+          OutlinedButton.icon(
+            onPressed: () async {
+              try {
+                await AuthService().signOut();
+              } catch (_) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Could not sign out. Please try again.')),
                 );
-              },
-            ),
-
-            const Spacer(),
-
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const LoginPage()),
-                    (route) => false,
-                  );
-                },
-                icon: const Icon(Icons.logout),
-                label: const Text('Sign out'),
-              ),
-            ),
-          ],
-        ),
+              }
+            },
+            icon: const Icon(Icons.logout),
+            label: const Text('Sign out'),
+          ),
+        ],
       ),
     );
   }
