@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'settings_page.dart';
 import '../auth/login_page.dart';
+import 'journal_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -37,16 +39,30 @@ class ProfilePage extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
             ),
 
-            const ListTile(
-              leading: Icon(Icons.book_outlined),
-              title: Text('My Wind Journal'),
+            ListTile(
+              leading: const Icon(Icons.book_outlined),
+              title: const Text('My Wind Journal'),
               contentPadding: EdgeInsets.zero,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const JournalPage()),
+                );
+              },
             ),
 
-            const ListTile(
-              leading: Icon(Icons.settings_outlined),
-              title: Text('Settings'),
+            ListTile(
+              leading: const Icon(Icons.settings_outlined),
+              title: const Text('Settings'),
               contentPadding: EdgeInsets.zero,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsPage()),
+                );
+              },
             ),
 
             const Spacer(),

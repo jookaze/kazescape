@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/song.dart';
+import '../../providers/favorites_provider.dart';
 
 class SongDetailPage extends StatelessWidget {
   final Song song;
@@ -12,37 +14,82 @@ class SongDetailPage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
 
+    // W3: Memantau status favorit lagu.
+    final favorites = context.watch<FavoritesProvider>();
+    final isFavorite = favorites.isFavorite(song.id);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Song Details')),
+      appBar: AppBar(
+        title: const Text('Song Details'),
+        actions: [
+          IconButton(
+            tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: isFavorite ? Colors.redAccent : null,
+            ),
+            // W3: Mengubah state melalui context.read.
+            onPressed: () {
+              context.read<FavoritesProvider>().toggleFavorite(song.id);
+            },
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Song artwork placeholder
-            Container(
-              width: double.infinity,
-              height: 260,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(20),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Image.network(
+                  song.artworkUrl,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+
+                    return const Center(child: CircularProgressIndicator());
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return ColoredBox(
+                      color: colors.primaryContainer,
+                      child: Icon(
+                        Icons.music_note,
+                        size: 90,
+                        color: colors.primary,
+                      ),
+                    );
+                  },
+                ),
               ),
-              child: Icon(Icons.music_note, size: 90, color: colors.primary),
             ),
 
             const SizedBox(height: 28),
 
-            // Song title
             Text(song.title, style: textTheme.displayMedium),
 
             const SizedBox(height: 8),
 
-            // Album
             Text(song.album, style: textTheme.bodyMedium),
+
+            const SizedBox(height: 20),
+
+            Row(
+              children: [
+                Icon(Icons.favorite, size: 18, color: colors.primary),
+                const SizedBox(width: 8),
+                Text(
+                  '${favorites.totalFavorites} songs in your favorites',
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
 
             const SizedBox(height: 28),
 
-            // Mood section
             Text('Mood', style: textTheme.titleLarge),
 
             const SizedBox(height: 8),
@@ -51,7 +98,6 @@ class SongDetailPage extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // Description section
             Text('About this song', style: textTheme.titleLarge),
 
             const SizedBox(height: 8),
