@@ -50,7 +50,7 @@ class _SongDetailPageState extends State<SongDetailPage> {
               ),
               // W3: Mengubah state melalui context.read.
               onPressed: () {
-                context.read<FavoritesProvider>().toggleFavorite(song.id);
+                context.read<FavoritesProvider>().toggleFavorite(song);
               },
             ),
           ),
@@ -98,6 +98,10 @@ class _SongDetailPageState extends State<SongDetailPage> {
 
             const SizedBox(height: 8),
 
+            Text(song.artist, style: textTheme.titleMedium),
+
+            const SizedBox(height: 4),
+
             Text(song.album, style: textTheme.bodyMedium),
 
             const SizedBox(height: 20),
@@ -115,13 +119,12 @@ class _SongDetailPageState extends State<SongDetailPage> {
 
             const SizedBox(height: 28),
 
-            Text('Mood', style: textTheme.titleLarge),
-
-            const SizedBox(height: 8),
-
-            Text(song.mood),
-
-            const SizedBox(height: 24),
+            if (song.mood.isNotEmpty) ...[
+              Text('Mood', style: textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(song.mood),
+              const SizedBox(height: 24),
+            ],
 
             Text('About this song', style: textTheme.titleLarge),
 
