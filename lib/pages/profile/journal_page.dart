@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../models/journal_entry.dart';
-import '../../models/song.dart';
 import '../../services/database/journal_database.dart';
+import '../../widgets/journal_form_dialog.dart';
 import '../../widgets/song_picker_dialog.dart';
+import '../../models/song.dart';
 
 class JournalPage extends StatefulWidget {
   const JournalPage({super.key});
@@ -45,145 +46,12 @@ class _JournalPageState extends State<JournalPage> {
     );
     if (song == null || !mounted) return;
 
-    final titleController = TextEditingController(text: song.title);
-    final noteController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    String selectedMood = 'Reflective';
-
     final entry = await showDialog<JournalEntry>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('A moment with music'),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          song.artworkUrl,
-                          width: 54,
-                          height: 54,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const SizedBox(
-                            width: 54,
-                            height: 54,
-                            child: Icon(Icons.music_note),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              song.title,
-                              style: Theme.of(context).textTheme.titleMedium,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              song.artist,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  TextFormField(
-                    controller: titleController,
-                    decoration: const InputDecoration(
-                      labelText: 'Journal title',
-                    ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Give this entry a title.'
-                        : null,
-                  ),
-                  const SizedBox(height: 14),
-                  DropdownButtonFormField<String>(
-                    value: selectedMood,
-                    decoration: const InputDecoration(
-                      labelText: 'How does this song feel?',
-                    ),
-                    items:
-                        const [
-                              'Reflective',
-                              'Peaceful',
-                              'Joyful',
-                              'Melancholic',
-                              'Hopeful',
-                              'Nostalgic',
-                              'Energised',
-                            ]
-                            .map(
-                              (mood) => DropdownMenuItem(
-                                value: mood,
-                                child: Text(mood),
-                              ),
-                            )
-                            .toList(),
-                    onChanged: (value) {
-                      if (value != null)
-                        setDialogState(() => selectedMood = value);
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: noteController,
-                    decoration: const InputDecoration(
-                      labelText: 'Your thoughts',
-                      hintText: 'What did this song bring to mind?',
-                    ),
-                    minLines: 3,
-                    maxLines: 5,
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Write a few thoughts first.'
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (!formKey.currentState!.validate()) return;
-                Navigator.pop(
-                  dialogContext,
-                  JournalEntry(
-                    title: titleController.text.trim(),
-                    songId: song.id,
-                    songName: song.title,
-                    artistName: song.artist,
-                    artworkUrl: song.artworkUrl,
-                    mood: selectedMood,
-                    note: noteController.text.trim(),
-                    createdAt: DateTime.now().toIso8601String(),
-                  ),
-                );
-              },
-              child: const Text('Save entry'),
-            ),
-          ],
-        ),
-      ),
+      barrierDismissible: false,
+      builder: (_) => JournalFormDialog(song: song),
     );
 
-    titleController.dispose();
-    noteController.dispose();
     if (entry == null) return;
 
     try {
