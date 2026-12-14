@@ -34,6 +34,7 @@ class _JournalPageState extends State<JournalPage> {
       });
     } catch (e) {
       if (!mounted) return;
+
       setState(() => _isLoading = false);
 
       ScaffoldMessenger.of(context)
@@ -127,6 +128,7 @@ class _JournalPageState extends State<JournalPage> {
         await _loadEntries();
       } catch (e) {
         if (!mounted) return;
+
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Failed to save entry: $e')));
       }
@@ -144,6 +146,7 @@ class _JournalPageState extends State<JournalPage> {
       await _loadEntries();
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Failed to delete entry: $e')));
     }
@@ -167,19 +170,68 @@ class _JournalPageState extends State<JournalPage> {
               itemBuilder: (context, index) {
                 final entry = _entries[index];
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    title: Text(entry.title),
-                    subtitle: Text(
-                      '${entry.songName} • ${entry.mood}\n${entry.note}',
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                return Dismissible(
+                  key: ValueKey(entry.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    alignment: Alignment.centerRight,
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade700,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    isThreeLine: true,
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _deleteEntry(entry.id!),
+                    child: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                  confirmDismiss: (direction) async {
+                    return await showDialog<bool>(
+                          context: context,
+                          builder: (dialogContext) {
+                            return AlertDialog(
+                              title: const Text('Delete journal entry?'),
+                              content: const Text(
+                                'This entry will be permanently deleted.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(dialogContext, false);
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () {
+                                    Navigator.pop(dialogContext, true);
+                                  },
+                                  child: const Text('Delete'),
+                                ),
+                              ],
+                            );
+                          },
+                        ) ??
+                        false;
+                  },
+                  onDismissed: (direction) {
+                    _deleteEntry(entry.id!);
+                  },
+                  child: Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      title: Text(entry.title),
+                      subtitle: Text(
+                        '${entry.songName} • ${entry.mood}\n${entry.note}',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      isThreeLine: true,
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => _deleteEntry(entry.id!),
+                      ),
                     ),
                   ),
                 );

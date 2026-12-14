@@ -4,13 +4,19 @@ import 'package:provider/provider.dart';
 import '../../models/song.dart';
 import '../../providers/favorites_provider.dart';
 
-class SongDetailPage extends StatelessWidget {
+class SongDetailPage extends StatefulWidget {
   final Song song;
 
   const SongDetailPage({super.key, required this.song});
 
   @override
+  State<SongDetailPage> createState() => _SongDetailPageState();
+}
+
+class _SongDetailPageState extends State<SongDetailPage> {
+  @override
   Widget build(BuildContext context) {
+    final song = widget.song;
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
 
@@ -22,16 +28,31 @@ class SongDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Song Details'),
         actions: [
-          IconButton(
-            tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
-            icon: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? Colors.redAccent : null,
+          // W6: Animasi perubahan ukuran tombol favorit.
+          AnimatedScale(
+            scale: isFavorite ? 1.15 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            child: IconButton(
+              tooltip: isFavorite
+                  ? 'Remove from favorites'
+                  : 'Add to favorites',
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                transitionBuilder: (child, animation) {
+                  return ScaleTransition(scale: animation, child: child);
+                },
+                child: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  key: ValueKey(isFavorite),
+                  color: isFavorite ? Colors.redAccent : null,
+                ),
+              ),
+              // W3: Mengubah state melalui context.read.
+              onPressed: () {
+                context.read<FavoritesProvider>().toggleFavorite(song.id);
+              },
             ),
-            // W3: Mengubah state melalui context.read.
-            onPressed: () {
-              context.read<FavoritesProvider>().toggleFavorite(song.id);
-            },
           ),
         ],
       ),
@@ -40,29 +61,33 @@ class SongDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Image.network(
-                  song.artworkUrl,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, progress) {
-                    if (progress == null) return child;
+            // W6: Hero transition pada artwork lagu.
+            Hero(
+              tag: 'song-artwork-${song.id}',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Image.network(
+                    song.artworkUrl,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
 
-                    return const Center(child: CircularProgressIndicator());
-                  },
-                  errorBuilder: (context, error, stackTrace) {
-                    return ColoredBox(
-                      color: colors.primaryContainer,
-                      child: Icon(
-                        Icons.music_note,
-                        size: 90,
-                        color: colors.primary,
-                      ),
-                    );
-                  },
+                      return const Center(child: CircularProgressIndicator());
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return ColoredBox(
+                        color: colors.primaryContainer,
+                        child: Icon(
+                          Icons.music_note,
+                          size: 90,
+                          color: colors.primary,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
