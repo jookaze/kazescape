@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/itunes_track.dart';
+import '../../providers/favorites_provider.dart';
 import '../../services/itunes_service.dart';
+import '../detail/song_detail_page.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -13,73 +16,54 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final ItunesService _itunesService = ItunesService();
   final TextEditingController _searchController = TextEditingController();
-
   late Future<List<ItunesTrack>> _searchFuture;
 
   @override
   void initState() {
     super.initState();
-
     _searchController.text = 'Fujii Kaze';
     _searchFuture = _itunesService.searchSongs('Fujii Kaze');
   }
 
   void _searchSongs() {
     final keyword = _searchController.text.trim();
-
-    if (keyword.isEmpty) {
-      return;
-    }
-
-    setState(() {
-      _searchFuture = _itunesService.searchSongs(keyword);
-    });
-  }
-
-  void _retrySearch() {
-    _searchSongs();
+    if (keyword.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _searchFuture = _itunesService.searchSongs(keyword));
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _itunesService.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Discover Music', style: theme.textTheme.titleLarge),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: const Text('Discover Music')),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Find your next favorite song.',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: theme.textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
-                    'Explore music through the iTunes catalog.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                    'Search the iTunes catalog and save the tracks that stay with you.',
+                    style: theme.textTheme.bodyMedium,
                   ),
-                  const SizedBox(height: 20),
-
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _searchController,
                     textInputAction: TextInputAction.search,
@@ -92,27 +76,16 @@ class _SearchPageState extends State<SearchPage> {
                         icon: const Icon(Icons.arrow_forward),
                         tooltip: 'Search',
                       ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
                     ),
                   ),
                 ],
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                'Search Results',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: Text('Search results', style: theme.textTheme.titleMedium),
             ),
-
-            const SizedBox(height: 12),
-
+            const SizedBox(height: 10),
             Expanded(
               child: FutureBuilder<List<ItunesTrack>>(
                 future: _searchFuture,
@@ -120,25 +93,31 @@ class _SearchPageState extends State<SearchPage> {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   }
-
                   if (snapshot.hasError) {
-                    return _buildErrorState(context);
+                    return _messageState(
+                      context,
+                      icon: Icons.cloud_off_outlined,
+                      title: 'Music is out of reach',
+                      message: 'Check your connection, then try loading the catalog again.',
+                      action: 'Try again',
+                      onAction: _searchSongs,
+                    );
                   }
-
                   final tracks = snapshot.data ?? [];
-
                   if (tracks.isEmpty) {
-                    return _buildEmptyState(context);
+                    return _messageState(
+                      context,
+                      icon: Icons.music_off_outlined,
+                      title: 'No songs found',
+                      message: 'Try another title or artist.',
+                    );
                   }
-
-                  return ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     itemCount: tracks.length,
-                    itemBuilder: (context, index) {
-                      final track = tracks[index];
-
-                      return _buildTrackTile(context, track);
-                    },
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) =>
+                        _trackTile(context, tracks[index]),
                   );
                 },
               ),
@@ -149,137 +128,99 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
-  Widget _buildTrackTile(BuildContext context, ItunesTrack track) {
-    final theme = Theme.of(context);
+  Widget _trackTile(BuildContext context, ItunesTrack track) {
+    final song = track.toSong();
+    final favorites = context.watch<FavoritesProvider>();
+    final isFavorite = favorites.isFavorite(song.id);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              width: 64,
-              height: 64,
-              child: track.artworkUrl.isNotEmpty
-                  ? Image.network(
-                      track.artworkUrl,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) {
-                          return child;
-                        }
-
-                        return Container(
-                          color: Colors.grey.shade300,
-                          child: const Center(
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        );
-                      },
-                      errorBuilder: (context, error, stackTrace) {
-                        return _artworkPlaceholder();
-                      },
-                    )
-                  : _artworkPlaceholder(),
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(10),
+        leading: Hero(
+          tag: 'song-artwork-${song.id}',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(9),
+            child: Image.network(
+              song.artworkUrl,
+              width: 58,
+              height: 58,
+              fit: BoxFit.cover,
+              loadingBuilder: (_, child, progress) => progress == null
+                  ? child
+                  : const SizedBox(
+                      width: 58,
+                      height: 58,
+                      child: Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+              errorBuilder: (_, __, ___) => const SizedBox(
+                width: 58,
+                height: 58,
+                child: Icon(Icons.music_note),
+              ),
             ),
           ),
-
-          const SizedBox(width: 14),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  track.trackName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  track.artistName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  track.collectionName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+        ),
+        title: Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          '${song.artist} • ${song.album}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: IconButton(
+          tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+          icon: Icon(
+            isFavorite ? Icons.favorite : Icons.favorite_border,
+            color: isFavorite ? Theme.of(context).colorScheme.error : null,
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _artworkPlaceholder() {
-    return Container(
-      color: Colors.grey.shade300,
-      child: const Center(
-        child: Icon(Icons.music_note, size: 28, color: Colors.grey),
-      ),
-    );
-  }
-
-  Widget _buildErrorState(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_outlined, size: 48),
-            const SizedBox(height: 12),
-            Text('Something went wrong', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(
-              'Unable to load music data. Check your internet connection and try again.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _retrySearch,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
-            ),
-          ],
+          onPressed: () =>
+              context.read<FavoritesProvider>().toggleFavorite(song),
+        ),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => SongDetailPage(song: song)),
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
+  Widget _messageState(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String message,
+    String? action,
+    VoidCallback? onAction,
+  }) {
     final theme = Theme.of(context);
-
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.music_off_outlined, size: 48),
-            const SizedBox(height: 12),
-            Text('No songs found', style: theme.textTheme.titleMedium),
+            Icon(icon, size: 46, color: theme.colorScheme.secondary),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text(
-              'Try searching with another song title or artist name.',
-              textAlign: TextAlign.center,
+              message,
               style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
             ),
+            if (action != null && onAction != null) ...[
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: onAction,
+                icon: const Icon(Icons.refresh),
+                label: Text(action),
+              ),
+            ],
           ],
         ),
       ),
