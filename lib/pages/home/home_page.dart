@@ -52,7 +52,11 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(
         title: Row(
           children: [
-            Image.asset('assets/images/logo/kazescape_icon.png', width: 36, height: 36),
+            Image.asset(
+              'assets/images/logo/kaze_icon.png',
+              width: 36,
+              height: 36,
+            ),
             const SizedBox(width: 10),
             const Text('KazeScape'),
           ],
@@ -72,7 +76,10 @@ class HomePage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Featured tracks', style: textTheme.headlineMedium),
-              Text('CURATED', style: textTheme.labelSmall?.copyWith(letterSpacing: 1.5)),
+              Text(
+                'CURATED',
+                style: textTheme.labelSmall?.copyWith(letterSpacing: 1.5),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -96,19 +103,48 @@ class HomePage extends StatelessWidget {
                         fit: BoxFit.cover,
                         loadingBuilder: (_, child, progress) => progress == null
                             ? child
-                            : const SizedBox(width: 58, height: 58, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-                        errorBuilder: (_, _, _) => const SizedBox(width: 58, height: 58, child: Icon(Icons.music_note)),
+                            : const SizedBox(
+                                width: 58,
+                                height: 58,
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                        errorBuilder: (_, _, _) => const SizedBox(
+                          width: 58,
+                          height: 58,
+                          child: Icon(Icons.music_note),
+                        ),
                       ),
                     ),
                   ),
                   title: Text(song.title),
-                  subtitle: Text('${song.album} • ${song.mood}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                  trailing: IconButton(
-                    tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
-                    icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: isFavorite ? Theme.of(context).colorScheme.error : null),
-                    onPressed: () => context.read<FavoritesProvider>().toggleFavorite(song),
+                  subtitle: Text(
+                    '${song.album} • ${song.mood}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SongDetailPage(song: song))),
+                  trailing: IconButton(
+                    tooltip: isFavorite
+                        ? 'Remove from favorites'
+                        : 'Add to favorites',
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: isFavorite
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
+                    onPressed: () =>
+                        context.read<FavoritesProvider>().toggleFavorite(song),
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SongDetailPage(song: song),
+                    ),
+                  ),
                 ),
               ),
             );
@@ -125,9 +161,15 @@ class HomePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Keep a listening journal', style: textTheme.titleMedium),
+                        Text(
+                          'Keep a listening journal',
+                          style: textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 4),
-                        Text('Choose a song, capture a mood, and write what it means to you.', style: textTheme.bodySmall),
+                        Text(
+                          'Choose a song, capture a mood, and write what it means to you.',
+                          style: textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
