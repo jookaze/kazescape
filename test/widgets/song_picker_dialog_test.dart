@@ -39,7 +39,9 @@ void main() {
     final service = ItunesService(client: client);
 
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: SongPickerDialog(service: service))),
+      MaterialApp(
+        home: Scaffold(body: SongPickerDialog(service: service)),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -50,7 +52,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(searchedTerms, contains('Kirari'));
-    expect(find.text('Kirari'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Text && widget.data == 'Kirari',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Matsuri'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
